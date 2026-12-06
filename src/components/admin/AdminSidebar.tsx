@@ -3,12 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  Activity,
   CalendarDays,
   FolderArchive,
   Images,
   LayoutDashboard,
   LogOut,
   Settings,
+  UserCircle2,
   Users,
   X,
 } from 'lucide-react';
@@ -43,6 +45,18 @@ const navItems = [
     label: 'Manajemen Pengguna',
     href: '/admin/pengguna',
     icon: Users,
+    exact: false,
+  },
+  {
+    label: 'Log Aktivitas',
+    href: '/admin/log-aktivitas',
+    icon: Activity,
+    exact: false,
+  },
+  {
+    label: 'Profil Saya',
+    href: '/admin/profil',
+    icon: UserCircle2,
     exact: false,
   },
   {

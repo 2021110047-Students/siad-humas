@@ -28,14 +28,13 @@ export async function createKegiatanAction(
   }
 
   const supabase = await createClient();
-  const { judul, kategori, tanggal_kegiatan, lokasi, deskripsi } = parsed.data;
+  const { judul, tanggal_kegiatan, lokasi, deskripsi } = parsed.data;
 
   const { data: inserted, error } = await supabase
     .from('kegiatan')
     .insert({
-      judul,
-      kategori,
-      tanggal_kegiatan,
+      nama_kegiatan: judul,
+      tanggal: tanggal_kegiatan,
       lokasi,
       deskripsi: deskripsi || null,
       created_by: profile.id,
@@ -49,7 +48,7 @@ export async function createKegiatanAction(
   }
 
   await supabase.from('log_aktivitas').insert({
-    admin_id: profile.id,
+    user_id: profile.id,
     aktivitas: 'Tambah Kegiatan',
     keterangan: `Menambahkan kegiatan "${judul}"`,
   });
@@ -74,14 +73,13 @@ export async function updateKegiatanAction(
   }
 
   const supabase = await createClient();
-  const { judul, kategori, tanggal_kegiatan, lokasi, deskripsi } = parsed.data;
+  const { judul, tanggal_kegiatan, lokasi, deskripsi } = parsed.data;
 
   const { error } = await supabase
     .from('kegiatan')
     .update({
-      judul,
-      kategori,
-      tanggal_kegiatan,
+      nama_kegiatan: judul,
+      tanggal: tanggal_kegiatan,
       lokasi,
       deskripsi: deskripsi || null,
     })
@@ -93,7 +91,7 @@ export async function updateKegiatanAction(
   }
 
   await supabase.from('log_aktivitas').insert({
-    admin_id: profile.id,
+    user_id: profile.id,
     aktivitas: 'Ubah Kegiatan',
     keterangan: `Memperbarui kegiatan "${judul}"`,
   });
@@ -113,7 +111,7 @@ export async function deleteKegiatanAction(
 
   const { data: kegiatan } = await supabase
     .from('kegiatan')
-    .select('judul, dokumentasi(file_path)')
+    .select('nama_kegiatan, dokumentasi(path_file)')
     .eq('id', id)
     .maybeSingle();
 
@@ -123,7 +121,7 @@ export async function deleteKegiatanAction(
 
   const docs = Array.isArray(kegiatan.dokumentasi) ? kegiatan.dokumentasi : [];
   const filePaths = docs
-    .map((d) => d.file_path)
+    .map((d) => d.path_file)
     .filter((p): p is string => Boolean(p));
 
   if (filePaths.length > 0) {
@@ -139,9 +137,9 @@ export async function deleteKegiatanAction(
   }
 
   await supabase.from('log_aktivitas').insert({
-    admin_id: profile.id,
+    user_id: profile.id,
     aktivitas: 'Hapus Kegiatan',
-    keterangan: `Menghapus kegiatan "${kegiatan.judul}"`,
+    keterangan: `Menghapus kegiatan "${kegiatan.nama_kegiatan}"`,
   });
 
   revalidatePath('/admin');

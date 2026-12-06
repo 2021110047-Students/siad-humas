@@ -39,18 +39,16 @@ export async function getAllKegiatan(
   let query = supabase
     .from('kegiatan')
     .select(
-      'id, judul, deskripsi, kategori, lokasi, tanggal_kegiatan, created_at, dokumentasi(id, tipe), profiles(nama)'
+      'id, nama_kegiatan, deskripsi, lokasi, tanggal, created_by, created_at, dokumentasi(id, tipe_file)'
     )
-    .order('tanggal_kegiatan', { ascending: false })
+    .order('tanggal', { ascending: false })
     .order('created_at', { ascending: false });
 
   if (filters?.search && filters.search.trim() !== '') {
     const keyword = filters.search.trim();
-    query = query.or(`judul.ilike.%${keyword}%,lokasi.ilike.%${keyword}%`);
-  }
-
-  if (filters?.kategori && filters.kategori !== 'semua') {
-    query = query.eq('kategori', filters.kategori);
+    query = query.or(
+      `nama_kegiatan.ilike.%${keyword}%,lokasi.ilike.%${keyword}%`
+    );
   }
 
   const { data, error } = await query;
@@ -60,23 +58,38 @@ export async function getAllKegiatan(
     return [];
   }
 
+  const creatorIds = Array.from(
+    new Set(
+      data.map((item) => item.created_by).filter((id): id is string => Boolean(id))
+    )
+  );
+
+  const creatorMap = new Map<string, string>();
+  if (creatorIds.length > 0) {
+    const { data: profilesData } = await supabase
+      .from('profiles')
+      .select('id, nama')
+      .in('id', creatorIds);
+
+    for (const p of profilesData ?? []) {
+      creatorMap.set(p.id, p.nama);
+    }
+  }
+
   return data.map((item) => {
     const docs = Array.isArray(item.dokumentasi) ? item.dokumentasi : [];
-    const profileRel = Array.isArray(item.profiles)
-      ? item.profiles[0]
-      : item.profiles;
 
     return {
       id: item.id,
-      judul: item.judul,
+      judul: item.nama_kegiatan,
       deskripsi: item.deskripsi,
-      kategori: item.kategori ?? 'Umum',
+      kategori: 'Umum',
       lokasi: item.lokasi ?? '-',
-      tanggal_kegiatan: item.tanggal_kegiatan,
+      tanggal_kegiatan: item.tanggal,
       created_at: item.created_at,
-      jumlah_foto: docs.filter((d) => d.tipe === 'foto').length,
-      jumlah_video: docs.filter((d) => d.tipe === 'video').length,
-      dibuat_oleh: profileRel?.nama ?? 'Admin Humas',
+      jumlah_foto: docs.filter((d) => d.tipe_file === 'foto').length,
+      jumlah_video: docs.filter((d) => d.tipe_file === 'video').length,
+      dibuat_oleh: creatorMap.get(item.created_by) ?? 'Admin Humas',
     };
   });
 }
@@ -89,7 +102,7 @@ export async function getKegiatanById(
   const { data, error } = await supabase
     .from('kegiatan')
     .select(
-      'id, judul, deskripsi, kategori, lokasi, tanggal_kegiatan, created_at, dokumentasi(id, nama_file, file_path, tipe, ukuran_file, created_at), profiles(nama)'
+      'id, nama_kegiatan, deskripsi, lokasi, tanggal, created_by, created_at, dokumentasi(id, nama_file, path_file, tipe_file, ukuran_file, created_at)'
     )
     .eq('id', id)
     .maybeSingle();
@@ -98,24 +111,40 @@ export async function getKegiatanById(
     return null;
   }
 
-  const docs = Array.isArray(data.dokumentasi)
-    ? (data.dokumentasi as DokumentasiSingkat[])
-    : [];
-  const profileRel = Array.isArray(data.profiles)
-    ? data.profiles[0]
-    : data.profiles;
+  let creatorName = 'Admin Humas';
+  if (data.created_by) {
+    const { data: creatorProfile } = await supabase
+      .from('profiles')
+      .select('nama')
+      .eq('id', data.created_by)
+      .maybeSingle();
+
+    if (creatorProfile?.nama) {
+      creatorName = creatorProfile.nama;
+    }
+  }
+
+  const docsRaw = Array.isArray(data.dokumentasi) ? data.dokumentasi : [];
+  const docs: DokumentasiSingkat[] = docsRaw.map((d) => ({
+    id: d.id,
+    nama_file: d.nama_file,
+    file_path: d.path_file,
+    tipe: d.tipe_file === 'video' ? 'video' : 'foto',
+    ukuran_file: d.ukuran_file,
+    created_at: d.created_at,
+  }));
 
   return {
     id: data.id,
-    judul: data.judul,
+    judul: data.nama_kegiatan,
     deskripsi: data.deskripsi,
-    kategori: data.kategori ?? 'Umum',
+    kategori: 'Umum',
     lokasi: data.lokasi ?? '-',
-    tanggal_kegiatan: data.tanggal_kegiatan,
+    tanggal_kegiatan: data.tanggal,
     created_at: data.created_at,
     jumlah_foto: docs.filter((d) => d.tipe === 'foto').length,
     jumlah_video: docs.filter((d) => d.tipe === 'video').length,
-    dibuat_oleh: profileRel?.nama ?? 'Admin Humas',
+    dibuat_oleh: creatorName,
     dokumentasi: docs,
   };
 }

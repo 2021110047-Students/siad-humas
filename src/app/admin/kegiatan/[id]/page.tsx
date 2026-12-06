@@ -12,6 +12,7 @@ import {
   FileVideo,
   MapPin,
   Pencil,
+  Upload,
   UserCheck,
   Video,
 } from 'lucide-react';
@@ -156,7 +157,7 @@ export default async function DetailKegiatanPage({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700">
               <Camera className="h-4 w-4" />
               {kegiatan.jumlah_foto} Foto
@@ -165,6 +166,16 @@ export default async function DetailKegiatanPage({
               <Video className="h-4 w-4" />
               {kegiatan.jumlah_video} Video
             </span>
+            <Link
+              href={{
+                pathname: '/admin/dokumentasi',
+                query: { kegiatan: kegiatan.id, upload: '1' },
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              <span>Unggah Media</span>
+            </Link>
           </div>
         </div>
 
