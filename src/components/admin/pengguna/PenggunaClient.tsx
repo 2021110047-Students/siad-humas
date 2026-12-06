@@ -125,7 +125,7 @@ export default function PenggunaClient({
             Manajemen Pengguna
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Kelola akun Admin dan Staff Humas, hak akses sistem, serta status aktif pengguna.
+            Kelola akun Admin dan Staff, hak akses sistem, serta status aktif pengguna.
           </p>
         </div>
 
@@ -218,7 +218,7 @@ export default function PenggunaClient({
           >
             <option value="all">Semua Role</option>
             <option value="admin">Admin Humas</option>
-            <option value="staff">Staff Humas</option>
+            <option value="staff">Staff</option>
           </select>
 
           <select
@@ -293,7 +293,7 @@ export default function PenggunaClient({
                           </span>
                         ) : (
                           <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                            Staff Humas
+                            Staff
                           </span>
                         )}
                       </td>

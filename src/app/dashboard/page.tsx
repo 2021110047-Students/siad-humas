@@ -56,7 +56,7 @@ export default async function UserDashboardPage() {
             <div className="hidden text-right sm:block">
               <div className="flex items-center justify-end gap-1.5">
                 <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                  {profile.role === 'admin' ? 'Admin Humas' : 'Staff Humas'}
+                  {profile.role === 'admin' ? 'Admin Humas' : 'Staff'}
                 </span>
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                   {profile.nama}

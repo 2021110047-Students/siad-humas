@@ -114,7 +114,7 @@ export default function ProfilClient({ profile }: ProfilClientProps) {
               <h2 className="text-lg font-bold text-slate-900">{profile.nama}</h2>
               <span className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
                 <Shield className="h-3 w-3" />
-                {profile.role === 'admin' ? 'Admin Humas' : 'Staff Humas'}
+                {profile.role === 'admin' ? 'Admin Humas' : 'Staff'}
               </span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">

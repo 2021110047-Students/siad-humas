@@ -88,7 +88,7 @@ export default function UserFormModal({
             </h2>
             <p className="text-xs text-slate-500">
               {mode === 'create'
-                ? 'Buat akun internal baru untuk Admin atau Staff Humas.'
+                ? 'Buat akun internal baru untuk Admin atau Staff.'
                 : 'Perbarui informasi akun, hak akses, atau status aktif.'}
             </p>
           </div>
@@ -200,7 +200,7 @@ export default function UserFormModal({
                 onChange={(e) => setRole(e.target.value as 'admin' | 'staff')}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:bg-slate-100 disabled:text-slate-500"
               >
-                <option value="staff">Staff Humas</option>
+                <option value="staff">Staff</option>
                 <option value="admin">Admin Humas</option>
               </select>
             </div>
