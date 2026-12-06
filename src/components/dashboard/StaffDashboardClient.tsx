@@ -93,6 +93,10 @@ export default function StaffDashboardClient({
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   }
+  function getDownloadUrl(signedUrl: string, fileName: string) {
+    const separator = signedUrl.includes('?') ? '&' : '?';
+    return `${signedUrl}${separator}download=${encodeURIComponent(fileName)}`;
+  }
 
   return (
     <div className="space-y-6">
@@ -282,10 +286,8 @@ export default function StaffDashboardClient({
                         </button>
                         {doc.signed_url && (
                           <a
-                            href={doc.signed_url}
+                            href={getDownloadUrl(doc.signed_url, doc.nama_file)}
                             download={doc.nama_file}
-                            target="_blank"
-                            rel="noreferrer"
                             className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 font-medium text-blue-700 hover:bg-blue-100"
                           >
                             <Download className="h-3.5 w-3.5" />
