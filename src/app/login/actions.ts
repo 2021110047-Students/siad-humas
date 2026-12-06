@@ -43,11 +43,14 @@ export async function loginAction(
   // Jika input bukan email, cari email berdasarkan username menggunakan Admin Client (bypass RLS)
   if (!identifier.includes('@')) {
     const adminSupabase = createAdminClient();
+    const escapedIdentifier = identifier
+      .trim()
+      .replace(/[\\%_]/g, (char) => `\\${char}`);
 
     const { data: profile, error: profileError } = await adminSupabase
       .from('profiles')
       .select('id, status')
-      .ilike('username', identifier)
+      .ilike('username', escapedIdentifier)
       .maybeSingle();
 
     if (profileError) {
