@@ -9,6 +9,7 @@ export interface LoginActionState {
   error?: string;
   redirectTo?: '/admin' | '/dashboard';
 }
+
 type LoginPayload = {
   identifier: string;
   password: string;
@@ -98,12 +99,14 @@ export async function loginAction(
     return { error: 'Akun Anda tidak aktif atau belum terdaftar di sistem.' };
   }
 
+  const adminSupabase = createAdminClient();
+  await adminSupabase.from('log_aktivitas').insert({
+    user_id: signInData.user.id,
+    aktivitas: 'Login Sistem',
+    keterangan: `${userProfile.role === 'admin' ? 'Admin' : 'Staff'} masuk ke sistem (${identifier})`,
+  });
+
   if (userProfile.role === 'admin') {
-    await supabase.from('log_aktivitas').insert({
-      admin_id: signInData.user.id,
-      aktivitas: 'Login Sistem',
-      keterangan: `Admin masuk ke sistem (${identifier})`,
-    });
     redirect('/admin');
   }
 
