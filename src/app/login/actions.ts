@@ -1,51 +1,74 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { loginSchema } from '@/lib/validations/auth';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { loginSchema, type LoginInput } from '@/lib/validations/auth';
 
-export interface LoginActionResult {
+export interface LoginActionState {
   error?: string;
-  redirectTo?: string;
+  redirectTo?: '/admin' | '/dashboard';
 }
+type LoginPayload = {
+  identifier: string;
+  password: string;
+};
 
 export async function loginAction(
-  values: LoginInput
-): Promise<LoginActionResult> {
-  const parsed = loginSchema.safeParse(values);
+  payloadOrState: LoginPayload | LoginActionState,
+  formData?: FormData
+): Promise<LoginActionState> {
+  const rawData =
+    formData instanceof FormData
+      ? {
+          identifier: formData.get('identifier'),
+          password: formData.get('password'),
+        }
+      : payloadOrState;
+
+  const parsed = loginSchema.safeParse(rawData);
+
   if (!parsed.success) {
     return {
-      error: parsed.error.issues[0]?.message ?? 'Data login tidak valid.',
+      error: parsed.error.issues[0]?.message ?? 'Input login tidak valid.',
     };
   }
 
-  const { identifier, password } = parsed.data;
-  let emailToUse = identifier.toLowerCase();
+  const identifier = parsed.data.identifier.trim();
+  const password = parsed.data.password;
 
-  // Jika input bukan format email (tidak mengandung '@'), cari email berdasarkan username di server
+  let emailToUse = identifier;
+
+  // Jika input bukan email, cari email berdasarkan username menggunakan Admin Client (bypass RLS)
   if (!identifier.includes('@')) {
-    const adminClient = createAdminClient();
-    const { data: profileMatch, error: lookupError } = await adminClient
+    const adminSupabase = createAdminClient();
+
+    const { data: profile, error: profileError } = await adminSupabase
       .from('profiles')
       .select('id, status')
       .ilike('username', identifier)
       .maybeSingle();
 
-    if (lookupError || !profileMatch) {
-      return { error: 'Username atau password yang Anda masukkan salah.' };
-    }
-
-    if (profileMatch.status !== 'aktif') {
+    if (profileError) {
+      console.error('[LOGIN_PROFILE_LOOKUP_ERROR]', profileError.message);
       return {
-        error: 'Akun Anda berstatus nonaktif. Silakan hubungi Admin Humas.',
+        error: 'Gagal memverifikasi username. Periksa konfigurasi server.',
       };
     }
 
-    const { data: authUserData, error: authLookupError } =
-      await adminClient.auth.admin.getUserById(profileMatch.id);
+    if (!profile) {
+      return { error: 'Username atau password yang Anda masukkan salah.' };
+    }
 
-    if (authLookupError || !authUserData.user?.email) {
+    if (profile.status !== 'aktif') {
+      return { error: 'Akun Anda berstatus nonaktif. Hubungi Admin Humas.' };
+    }
+
+    const { data: authUserData, error: authUserError } =
+      await adminSupabase.auth.admin.getUserById(profile.id);
+
+    if (authUserError || !authUserData?.user?.email) {
+      console.error('[LOGIN_AUTH_LOOKUP_ERROR]', authUserError?.message);
       return { error: 'Username atau password yang Anda masukkan salah.' };
     }
 
@@ -60,42 +83,31 @@ export async function loginAction(
     });
 
   if (signInError || !signInData.user) {
-    return { error: 'Email/username atau password yang Anda masukkan salah.' };
+    console.error('[LOGIN_SIGNIN_ERROR]', signInError?.message);
+    return { error: 'Username atau password yang Anda masukkan salah.' };
   }
 
-  // Ambil role dan status akun dari tabel profiles
-  const { data: profile, error: profileError } = await supabase
+  const { data: userProfile } = await supabase
     .from('profiles')
-    .select('id, role, status')
+    .select('role, status')
     .eq('id', signInData.user.id)
-    .single();
+    .maybeSingle();
 
-  if (profileError || !profile) {
+  if (!userProfile || userProfile.status !== 'aktif') {
     await supabase.auth.signOut();
-    return {
-      error: 'Profil pengguna tidak ditemukan. Silakan hubungi Admin Humas.',
-    };
+    return { error: 'Akun Anda tidak aktif atau belum terdaftar di sistem.' };
   }
 
-  if (profile.status !== 'aktif') {
-    await supabase.auth.signOut();
-    return {
-      error: 'Akun Anda berstatus nonaktif. Silakan hubungi Admin Humas.',
-    };
-  }
-
-  // Catat aktivitas login jika pengguna adalah Admin Humas
-  if (profile.role === 'admin') {
+  if (userProfile.role === 'admin') {
     await supabase.from('log_aktivitas').insert({
-      user_id: profile.id,
+      admin_id: signInData.user.id,
       aktivitas: 'Login Sistem',
-      keterangan: 'Admin berhasil masuk ke dashboard SIAD Humas.',
+      keterangan: `Admin masuk ke sistem (${identifier})`,
     });
+    redirect('/admin');
   }
 
-  return {
-    redirectTo: profile.role === 'admin' ? '/admin' : '/dashboard',
-  };
+  redirect('/dashboard');
 }
 
 export async function logoutAction() {

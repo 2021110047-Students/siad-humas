@@ -16,7 +16,7 @@ import { loginSchema, type LoginInput } from '@/lib/validations/auth';
 import { loginAction } from '@/app/login/actions';
 
 interface LoginFormProps {
-  initialError?: string;
+  initialError?: string | null;
 }
 
 export function LoginForm({ initialError }: LoginFormProps) {
@@ -59,22 +59,23 @@ export function LoginForm({ initialError }: LoginFormProps) {
       {serverError && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
           <span>{serverError}</span>
         </div>
       )}
 
-      <div>
+      {/* Input Email atau Username */}
+      <div className="space-y-1.5">
         <label
           htmlFor="identifier"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="block text-sm font-medium text-slate-700"
         >
           Email atau Username
         </label>
         <div className="relative">
-          <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             id="identifier"
             type="text"
@@ -82,25 +83,26 @@ export function LoginForm({ initialError }: LoginFormProps) {
             placeholder="Masukkan email atau username"
             disabled={isPending}
             {...register('identifier')}
-            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:bg-slate-50"
+            className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500"
           />
         </div>
         {errors.identifier && (
-          <p className="mt-1.5 text-xs text-red-600">
+          <p className="text-xs font-medium text-red-600">
             {errors.identifier.message}
           </p>
         )}
       </div>
 
-      <div>
+      {/* Input Password */}
+      <div className="space-y-1.5">
         <label
           htmlFor="password"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="block text-sm font-medium text-slate-700"
         >
           Password
         </label>
         <div className="relative">
-          <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             id="password"
             type={showPassword ? 'text' : 'password'}
@@ -108,15 +110,16 @@ export function LoginForm({ initialError }: LoginFormProps) {
             placeholder="Masukkan password"
             disabled={isPending}
             {...register('password')}
-            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:bg-slate-50"
+            className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-11 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500"
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
+            tabIndex={-1}
             aria-label={
-              showPassword ? 'Sembunyikan password' : 'Lihat password'
+              showPassword ? 'Sembunyikan password' : 'Tampilkan password'
             }
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-600"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" />
@@ -126,21 +129,22 @@ export function LoginForm({ initialError }: LoginFormProps) {
           </button>
         </div>
         {errors.password && (
-          <p className="mt-1.5 text-xs text-red-600">
+          <p className="text-xs font-medium text-red-600">
             {errors.password.message}
           </p>
         )}
       </div>
 
+      {/* Tombol Submit */}
       <button
         type="submit"
         disabled={isPending}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800 focus:ring-2 focus:ring-blue-600/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
       >
         {isPending ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span>Memproses Masuk...</span>
+            <span>Memverifikasi...</span>
           </>
         ) : (
           <span>Masuk ke Sistem</span>
