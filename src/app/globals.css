@@ -1,8 +1,15 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+}
+
+.dark {
+  --background: #090d16;
+  --foreground: #f1f5f9;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -12,15 +19,150 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Penyelarasan otomatis komponen permukaan, teks, border, dan form pada Dark Mode */
+.dark .bg-slate-50 {
+  background-color: #090d16;
+}
+
+.dark .bg-slate-50\/80,
+.dark .bg-slate-50\/70 {
+  background-color: rgba(30, 41, 59, 0.65);
+}
+
+.dark .bg-white {
+  background-color: #0f172a;
+}
+
+.dark .bg-white\/95 {
+  background-color: rgba(15, 23, 42, 0.95);
+}
+
+.dark .bg-slate-100 {
+  background-color: #1e293b;
+}
+
+.dark .bg-slate-200 {
+  background-color: #334155;
+}
+
+.dark .border-slate-100,
+.dark .border-slate-200 {
+  border-color: #1e293b;
+}
+
+.dark .border-slate-300 {
+  border-color: #334155;
+}
+
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e293b;
+}
+
+.dark .text-slate-900 {
+  color: #f8fafc;
+}
+
+.dark .text-slate-800 {
+  color: #f1f5f9;
+}
+
+.dark .text-slate-700 {
+  color: #e2e8f0;
+}
+
+.dark .text-slate-600 {
+  color: #cbd5e1;
+}
+
+.dark .text-slate-500 {
+  color: #94a3b8;
+}
+
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-50\/70:hover,
+.dark .hover\:bg-slate-100:hover {
+  background-color: #1e293b;
+}
+
+.dark .hover\:text-slate-900:hover,
+.dark .hover\:text-slate-600:hover {
+  color: #f8fafc;
+}
+
+/* Input, Select, Textarea */
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark select,
+.dark textarea {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+.dark input:disabled,
+.dark select:disabled,
+.dark textarea:disabled {
+  background-color: #1e293b;
+  color: #94a3b8;
+}
+
+/* Badge & Notifikasi Berwarna */
+.dark .bg-blue-50,
+.dark .bg-blue-100 {
+  background-color: rgba(37, 99, 235, 0.16);
+}
+.dark .text-blue-700 {
+  color: #93c5fd;
+}
+.dark .border-blue-100,
+.dark .border-blue-200 {
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.16);
+}
+.dark .text-emerald-700,
+.dark .text-emerald-800 {
+  color: #6ee7b7;
+}
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.dark .bg-indigo-50 {
+  background-color: rgba(99, 102, 241, 0.16);
+}
+.dark .text-indigo-700 {
+  color: #a5b4fc;
+}
+
+.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.16);
+}
+.dark .text-amber-700 {
+  color: #fcd34d;
+}
+.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.dark .bg-rose-50,
+.dark .bg-red-50 {
+  background-color: rgba(244, 63, 94, 0.16);
+}
+.dark .text-rose-700,
+.dark .text-red-700,
+.dark .text-red-600 {
+  color: #fda4af;
+}
+.dark .border-rose-200,
+.dark .border-red-200 {
+  border-color: rgba(244, 63, 94, 0.3);
 }
