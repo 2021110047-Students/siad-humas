@@ -107,6 +107,8 @@ export async function loginAction(
   });
 
   if (userProfile.role === 'admin') {
+    // Keluarkan sesi admin di perangkat lain agar hanya 1 perangkat yang aktif
+    await supabase.auth.signOut({ scope: 'others' });
     redirect('/admin');
   }
 
@@ -115,6 +117,7 @@ export async function loginAction(
 
 export async function logoutAction() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // Hanya akhiri sesi pada perangkat yang sedang digunakan
+  await supabase.auth.signOut({ scope: 'local' });
   redirect('/login');
 }

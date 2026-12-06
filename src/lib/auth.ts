@@ -50,7 +50,7 @@ export async function requireActiveUser() {
 
   if (current.profile.status !== 'aktif') {
     const supabase = await createClient();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
     redirect('/login?error=inactive');
   }
 
