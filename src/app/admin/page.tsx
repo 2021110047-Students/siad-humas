@@ -83,23 +83,22 @@ export default async function AdminDashboardPage() {
       {/* Banner Sambutan & Pintasan Cepat */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            Selamat Datang, {profile.nama}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Ringkasan arsip kegiatan, file dokumentasi, dan aktivitas
-            pengelolaan SIAD Humas.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/admin/kegiatan"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800"
+            className="inline-flex min-w-44 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800"
           >
-            <FolderPlus className="h-4 w-4" />
+            <FolderPlus className="h-4 w-4 shrink-0" />
             <span>Kelola Kegiatan</span>
           </Link>
+          <Link
+            href="/admin/dokumentasi"
+            className="inline-flex min-w-44 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800"
+          >
+            <Images className="h-4 w-4 shrink-0" />
+            <span>Arsip Media</span>
+          </Link>
+        </div>
           <Link
             href="/admin/dokumentasi"
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"

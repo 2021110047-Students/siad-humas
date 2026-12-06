@@ -73,11 +73,12 @@ export default async function ArsipDokumentasiPage({
       </div>
 
       {/* Bilah Pencarian & Filter */}
+      {/* Bilah Pencarian & Filter */}
       <form
         method="GET"
         className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs lg:grid-cols-12"
       >
-        <div className="relative lg:col-span-5">
+        <div className="relative lg:col-span-4">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -105,7 +106,7 @@ export default async function ArsipDokumentasiPage({
           </select>
         </div>
 
-        <div className="relative lg:col-span-2">
+        <div className="relative lg:col-span-3">
           <Filter className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <select
             name="tipe"
@@ -122,7 +123,7 @@ export default async function ArsipDokumentasiPage({
         <div className="flex items-center gap-2 lg:col-span-2">
           <button
             type="submit"
-            className="flex-1 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
+            className="flex-1 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800"
           >
             Filter
           </button>
