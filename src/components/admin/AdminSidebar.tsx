@@ -91,16 +91,16 @@ export function AdminSidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-68 flex-col border-r border-slate-200 bg-white transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-68 flex-col overflow-hidden border-r border-slate-200 bg-white transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Header Brand */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
+        <div className="flex h-16 items-center justify-between gap-2 border-b border-slate-100 px-5">
           <Link
             href="/admin"
             onClick={onClose}
-            className="flex items-center gap-3"
+            className="flex min-w-0 flex-1 items-center gap-3"
           >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white shadow-xs">
               <FolderArchive className="h-5 w-5" />
@@ -119,7 +119,7 @@ export function AdminSidebar({
             type="button"
             onClick={onClose}
             aria-label="Tutup menu"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 lg:hidden"
+            className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
