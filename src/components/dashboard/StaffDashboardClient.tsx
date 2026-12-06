@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useMemo, useState } from 'react';
 import {
   CalendarDays,
   Images,
@@ -11,28 +11,13 @@ import {
   X,
   MapPin,
   User,
-  UserCircle2,
-  KeyRound,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
   FileImage,
   Play,
 } from 'lucide-react';
 import type { KegiatanListItem } from '@/services/kegiatan.service';
 import type { DokumentasiItem } from '@/services/dokumentasi.service';
-import {
-  updateStaffProfileAction,
-  changeStaffPasswordAction,
-} from '@/app/dashboard/actions';
 
 interface StaffDashboardClientProps {
-  profile: {
-    id: string;
-    nama: string;
-    username: string;
-    email: string;
-  };
   stats: {
     totalKegiatan: number;
     totalFoto: number;
@@ -42,10 +27,9 @@ interface StaffDashboardClientProps {
   dokumentasiList: DokumentasiItem[];
 }
 
-type ActiveTab = 'galeri' | 'kegiatan' | 'profil';
+type ActiveTab = 'galeri' | 'kegiatan';
 
 export default function StaffDashboardClient({
-  profile,
   stats,
   kegiatanList,
   dokumentasiList,
@@ -62,25 +46,6 @@ export default function StaffDashboardClient({
   const [kegiatanSearch, setKegiatanSearch] = useState('');
   const [selectedKegiatan, setSelectedKegiatan] =
     useState<KegiatanListItem | null>(null);
-
-  // Form Profil Mandiri
-  const [nama, setNama] = useState(profile.nama);
-  const [username, setUsername] = useState(profile.username);
-  const [profileFeedback, setProfileFeedback] = useState<{
-    type: 'success' | 'error';
-    message: string;
-  } | null>(null);
-  const [isSavingProfile, startProfileTransition] = useTransition();
-
-  // Form Password Mandiri
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [passwordFeedback, setPasswordFeedback] = useState<{
-    type: 'success' | 'error';
-    message: string;
-  } | null>(null);
-  const [isSavingPassword, startPasswordTransition] = useTransition();
 
   const filteredDokumentasi = useMemo(() => {
     const q = docSearch.trim().toLowerCase();
@@ -127,46 +92,6 @@ export default function StaffDashboardClient({
     if (!bytes) return '-';
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  }
-
-  function handleSaveProfile(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setProfileFeedback(null);
-    startProfileTransition(async () => {
-      const res = await updateStaffProfileAction({ nama, username });
-      setProfileFeedback({
-        type: res.success ? 'success' : 'error',
-        message: res.message,
-      });
-    });
-  }
-
-  function handleChangePassword(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setPasswordFeedback(null);
-    if (newPassword !== confirmPassword) {
-      setPasswordFeedback({
-        type: 'error',
-        message: 'Konfirmasi password baru tidak cocok.',
-      });
-      return;
-    }
-
-    startPasswordTransition(async () => {
-      const res = await changeStaffPasswordAction({
-        currentPassword,
-        newPassword,
-      });
-      if (res.success) {
-        setCurrentPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-      }
-      setPasswordFeedback({
-        type: res.success ? 'success' : 'error',
-        message: res.message,
-      });
-    });
   }
 
   return (
@@ -242,19 +167,6 @@ export default function StaffDashboardClient({
         >
           <CalendarDays className="h-4 w-4" />
           <span>Daftar Kegiatan</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('profil')}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-            activeTab === 'profil'
-              ? 'bg-blue-700 text-white shadow-2xs'
-              : 'bg-white text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <UserCircle2 className="h-4 w-4" />
-          <span>Profil & Password</span>
         </button>
       </div>
 
@@ -458,168 +370,6 @@ export default function StaffDashboardClient({
                 </div>
               ))
             )}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 3: PROFIL & PASSWORD */}
-      {activeTab === 'profil' && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-            <div className="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <UserCircle2 className="h-5 w-5 text-blue-600" />
-              <h3 className="text-base font-bold text-slate-900">
-                Informasi Profil Saya
-              </h3>
-            </div>
-
-            <form onSubmit={handleSaveProfile} className="space-y-4">
-              {profileFeedback && (
-                <div
-                  className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
-                    profileFeedback.type === 'success'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-red-200 bg-red-50 text-red-700'
-                  }`}
-                >
-                  {profileFeedback.type === 'success' ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                  ) : (
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  )}
-                  <span>{profileFeedback.message}</span>
-                </div>
-              )}
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Nama Lengkap
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={nama}
-                  onChange={(e) => setNama(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Username
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={username}
-                  onChange={(e) =>
-                    setUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))
-                  }
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Email Terdaftar
-                </label>
-                <input
-                  type="email"
-                  disabled
-                  value={profile.email}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-500"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSavingProfile}
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
-              >
-                {isSavingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
-                <span>Simpan Profil</span>
-              </button>
-            </form>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-            <div className="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <KeyRound className="h-5 w-5 text-amber-600" />
-              <h3 className="text-base font-bold text-slate-900">
-                Ubah Password Akun
-              </h3>
-            </div>
-
-            <form onSubmit={handleChangePassword} className="space-y-4">
-              {passwordFeedback && (
-                <div
-                  className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
-                    passwordFeedback.type === 'success'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-red-200 bg-red-50 text-red-700'
-                  }`}
-                >
-                  {passwordFeedback.type === 'success' ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                  ) : (
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  )}
-                  <span>{passwordFeedback.message}</span>
-                </div>
-              )}
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Password Saat Ini
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Password Baru (Min. 8 Karakter)
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Konfirmasi Password Baru
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSavingPassword}
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
-              >
-                {isSavingPassword && (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                )}
-                <span>Perbarui Password</span>
-              </button>
-            </form>
           </div>
         </div>
       )}

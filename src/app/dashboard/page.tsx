@@ -87,12 +87,6 @@ export default async function UserDashboardPage() {
       {/* Konten Portal Staff */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <StaffDashboardClient
-          profile={{
-            id: profile.id,
-            nama: profile.nama,
-            username: profile.username ?? '',
-            email,
-          }}
           stats={{
             totalKegiatan: dashboardData.stats.totalKegiatan,
             totalFoto: dashboardData.stats.totalFoto,
