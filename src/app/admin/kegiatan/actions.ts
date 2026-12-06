@@ -18,7 +18,7 @@ export interface KegiatanActionResult {
 export async function createKegiatanAction(
   values: KegiatanInput
 ): Promise<KegiatanActionResult> {
-  const { user } = await requireAdmin();
+  const { profile } = await requireAdmin();
   const parsed = kegiatanSchema.safeParse(values);
 
   if (!parsed.success) {
@@ -38,7 +38,7 @@ export async function createKegiatanAction(
       tanggal_kegiatan,
       lokasi,
       deskripsi: deskripsi || null,
-      created_by: user.id,
+      created_by: profile.id,
     })
     .select('id')
     .single();
@@ -49,7 +49,7 @@ export async function createKegiatanAction(
   }
 
   await supabase.from('log_aktivitas').insert({
-    admin_id: user.id,
+    admin_id: profile.id,
     aktivitas: 'Tambah Kegiatan',
     keterangan: `Menambahkan kegiatan "${judul}"`,
   });
@@ -64,7 +64,7 @@ export async function updateKegiatanAction(
   id: string,
   values: KegiatanInput
 ): Promise<KegiatanActionResult> {
-  const { user } = await requireAdmin();
+  const { profile } = await requireAdmin();
   const parsed = kegiatanSchema.safeParse(values);
 
   if (!parsed.success) {
@@ -93,7 +93,7 @@ export async function updateKegiatanAction(
   }
 
   await supabase.from('log_aktivitas').insert({
-    admin_id: user.id,
+    admin_id: profile.id,
     aktivitas: 'Ubah Kegiatan',
     keterangan: `Memperbarui kegiatan "${judul}"`,
   });
@@ -108,10 +108,9 @@ export async function updateKegiatanAction(
 export async function deleteKegiatanAction(
   id: string
 ): Promise<KegiatanActionResult> {
-  const { user } = await requireAdmin();
+  const { profile } = await requireAdmin();
   const supabase = await createClient();
 
-  // Ambil judul kegiatan & daftar file dokumentasi terkait sebelum dihapus
   const { data: kegiatan } = await supabase
     .from('kegiatan')
     .select('judul, dokumentasi(file_path)')
@@ -127,7 +126,6 @@ export async function deleteKegiatanAction(
     .map((d) => d.file_path)
     .filter((p): p is string => Boolean(p));
 
-  // Bersihkan file di Supabase Storage jika kegiatan memiliki dokumentasi
   if (filePaths.length > 0) {
     const adminSupabase = createAdminClient();
     await adminSupabase.storage.from('dokumentasi').remove(filePaths);
@@ -141,7 +139,7 @@ export async function deleteKegiatanAction(
   }
 
   await supabase.from('log_aktivitas').insert({
-    admin_id: user.id,
+    admin_id: profile.id,
     aktivitas: 'Hapus Kegiatan',
     keterangan: `Menghapus kegiatan "${kegiatan.judul}"`,
   });

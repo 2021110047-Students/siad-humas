@@ -48,9 +48,8 @@ export function LoginForm({ initialError }: LoginFormProps) {
         return;
       }
       if (result.redirectTo) {
-        router.push(result.redirectTo);
-        router.refresh();
-      }
+  window.location.assign(result.redirectTo);
+}
     });
   };
 
