@@ -166,3 +166,29 @@ body {
 .dark .border-red-200 {
   border-color: rgba(244, 63, 94, 0.3);
 }
+/* Penyelarasan Gradien Latar Belakang pada Dark Mode */
+.dark [class*="from-slate-50"],
+.dark [class*="from-slate-100"],
+.dark [class*="from-blue-50"],
+.dark [class*="from-white"] {
+  --tw-gradient-from: #0f172a;
+}
+
+.dark [class*="via-white"],
+.dark [class*="via-slate-50"],
+.dark [class*="via-slate-100"],
+.dark [class*="via-blue-50"] {
+  --tw-gradient-via: #090d16;
+}
+
+.dark [class*="to-slate-50"],
+.dark [class*="to-slate-100"],
+.dark [class*="to-slate-200"],
+.dark [class*="to-blue-50"],
+.dark [class*="to-white"] {
+  --tw-gradient-to: #1e293b;
+}
+
+.dark .text-blue-600 {
+  color: #93c5fd;
+}
