@@ -98,14 +98,7 @@ export default async function AdminDashboardPage() {
             <Images className="h-4 w-4 shrink-0" />
             <span>Arsip Media</span>
           </Link>
-        </div>
-          <Link
-            href="/admin/dokumentasi"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            <Images className="h-4 w-4 text-slate-500" />
-            <span>Arsip Media</span>
-          </Link>
+          </div>
         </div>
       </div>
 

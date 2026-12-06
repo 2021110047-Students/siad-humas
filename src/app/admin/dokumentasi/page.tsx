@@ -73,7 +73,6 @@ export default async function ArsipDokumentasiPage({
       </div>
 
       {/* Bilah Pencarian & Filter */}
-      {/* Bilah Pencarian & Filter */}
       <form
         method="GET"
         className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs lg:grid-cols-12"
