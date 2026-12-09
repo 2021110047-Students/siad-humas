@@ -8,6 +8,8 @@ export interface PengaturanInstansi {
   instagram: string;
   facebook: string;
   youtube: string;
+  tiktok: string;
+  threads: string;
 }
 
 export async function getPengaturanInstansi(): Promise<PengaturanInstansi> {
@@ -15,7 +17,9 @@ export async function getPengaturanInstansi(): Promise<PengaturanInstansi> {
 
   const { data, error } = await adminClient
     .from('pengaturan')
-    .select('id, nama_instansi, logo, website, instagram, facebook, youtube')
+    .select(
+      'id, nama_instansi, logo, website, instagram, facebook, youtube, tiktok, threads'
+    )
     .limit(1)
     .maybeSingle();
 
@@ -28,6 +32,8 @@ export async function getPengaturanInstansi(): Promise<PengaturanInstansi> {
       instagram: '',
       facebook: '',
       youtube: '',
+      tiktok: '',
+      threads: '',
     };
   }
 
@@ -39,5 +45,7 @@ export async function getPengaturanInstansi(): Promise<PengaturanInstansi> {
     instagram: data.instagram ?? '',
     facebook: data.facebook ?? '',
     youtube: data.youtube ?? '',
+    tiktok: data.tiktok ?? '',
+    threads: data.threads ?? '',
   };
 }

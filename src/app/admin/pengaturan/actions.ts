@@ -58,6 +58,8 @@ export async function updatePengaturanAction(input: {
   instagram: string;
   facebook: string;
   youtube: string;
+  tiktok: string;
+  threads: string;
 }): Promise<PengaturanActionResult> {
   const auth = await requireAdmin();
   if (!auth.ok) return { success: false, message: auth.error };
@@ -68,6 +70,8 @@ export async function updatePengaturanAction(input: {
   const instagram = input.instagram.trim();
   const facebook = input.facebook.trim();
   const youtube = input.youtube.trim();
+  const tiktok = input.tiktok.trim();
+  const threads = input.threads.trim();
 
   if (namaInstansi.length < 3) {
     return {
@@ -83,6 +87,8 @@ export async function updatePengaturanAction(input: {
     instagram: instagram || null,
     facebook: facebook || null,
     youtube: youtube || null,
+    tiktok: tiktok || null,
+    threads: threads || null,
   };
 
   const { data: existing } = await auth.adminClient
@@ -125,6 +131,7 @@ export async function updatePengaturanAction(input: {
   revalidatePath('/admin', 'layout');
   revalidatePath('/admin/pengaturan');
   revalidatePath('/admin/log-aktivitas');
+  revalidatePath('/dashboard');
   revalidatePath('/login');
 
   return {
