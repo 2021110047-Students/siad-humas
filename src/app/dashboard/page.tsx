@@ -1,4 +1,10 @@
-import { FolderArchive, LogOut, UserCheck } from 'lucide-react';
+import {
+  ExternalLink,
+  FolderArchive,
+  Globe,
+  LogOut,
+  UserCheck,
+} from 'lucide-react';
 import { requireActiveUser } from '@/lib/auth';
 import { logoutAction } from '@/app/login/actions';
 import { getPengaturanInstansi } from '@/services/pengaturan.service';
@@ -12,6 +18,19 @@ export const metadata = {
   title: 'Portal Arsip Staff — SIAD Humas',
 };
 
+function normalizeExternalUrl(raw?: string | null, baseDomain?: string): string {
+  const value = raw?.trim();
+  if (!value) return '';
+  if (/^https?:\/\//i.test(value)) return value;
+  if (value.startsWith('@') && baseDomain) {
+    return `${baseDomain}/${value.slice(1)}`;
+  }
+  if (!value.includes('.') && baseDomain) {
+    return `${baseDomain}/${value}`;
+  }
+  return `https://${value}`;
+}
+
 export default async function UserDashboardPage() {
   const { email, profile } = await requireActiveUser();
 
@@ -23,8 +42,89 @@ export default async function UserDashboardPage() {
       getAllDokumentasi(),
     ]);
 
+  const pengaturanData = pengaturan as unknown as Record<
+    string,
+    string | null | undefined
+  >;
+
+  const sosialLinks = [
+    {
+      label: 'Website Resmi',
+      href: normalizeExternalUrl(
+        pengaturanData.website || pengaturanData.website_resmi
+      ),
+      icon: <Globe className="h-4 w-4 text-blue-600 dark:text-blue-400" />,
+    },
+    {
+      label: 'Instagram',
+      href: normalizeExternalUrl(
+        pengaturanData.instagram || pengaturanData.instagram_resmi,
+        'https://instagram.com'
+      ),
+      icon: (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-4 w-4 text-pink-600 dark:text-pink-400"
+          aria-hidden="true"
+        >
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+        </svg>
+      ),
+    },
+    {
+      label: 'Facebook',
+      href: normalizeExternalUrl(
+        pengaturanData.facebook || pengaturanData.facebook_resmi,
+        'https://facebook.com'
+      ),
+      icon: (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-4 w-4 text-blue-700 dark:text-blue-400"
+          aria-hidden="true"
+        >
+          <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+        </svg>
+      ),
+    },
+    {
+      label: 'YouTube',
+      href: normalizeExternalUrl(
+        pengaturanData.youtube || pengaturanData.youtube_resmi,
+        'https://youtube.com'
+      ),
+      icon: (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-4 w-4 text-red-600 dark:text-red-400"
+          aria-hidden="true"
+        >
+          <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+          <path d="m10 15 5-3-5-3z" />
+        </svg>
+      ),
+    },
+  ].filter((item) => item.href !== '');
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Topbar Portal Staff */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/95">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -85,7 +185,7 @@ export default async function UserDashboardPage() {
       </header>
 
       {/* Konten Portal Staff */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <StaffDashboardClient
           stats={{
             totalKegiatan: dashboardData.stats.totalKegiatan,
@@ -96,6 +196,65 @@ export default async function UserDashboardPage() {
           dokumentasiList={dokumentasiList}
         />
       </main>
+
+      {/* Footer Identitas & Kanal Resmi Humas */}
+      <footer className="mt-10 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            {/* Logo & Nama Instansi */}
+            <div className="flex items-center gap-3.5">
+              {pengaturan.logo ? (
+                <img
+                  src={pengaturan.logo}
+                  alt={`Logo ${pengaturan.nama_instansi}`}
+                  className="h-11 w-11 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1.5 dark:border-slate-700"
+                />
+              ) : (
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white">
+                  <FolderArchive className="h-5 w-5" />
+                </div>
+              )}
+              <div>
+                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {pengaturan.nama_instansi}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  SIAD Humas — Sistem Informasi Arsip Digital Kehumasan
+                </p>
+              </div>
+            </div>
+
+            {/* Tautan Website & Media Sosial Resmi */}
+            <div className="flex flex-wrap items-center gap-2">
+              {sosialLinks.length > 0 ? (
+                sosialLinks.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50/70 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-blue-500/50 dark:hover:bg-slate-800 dark:hover:text-blue-300"
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                    <ExternalLink className="h-3 w-3 opacity-60" />
+                  </a>
+                ))
+              ) : (
+                <span className="text-xs text-slate-400 dark:text-slate-500">
+                  Kanal resmi instansi dapat diatur melalui menu Pengaturan
+                  Instansi.
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-5 border-t border-slate-100 pt-4 text-center text-xs text-slate-400 sm:text-left dark:border-slate-800 dark:text-slate-500">
+            © {new Date().getFullYear()} {pengaturan.nama_instansi}. Hak Cipta
+            Dilindungi.
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
