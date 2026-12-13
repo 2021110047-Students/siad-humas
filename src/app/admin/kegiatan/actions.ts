@@ -28,12 +28,13 @@ export async function createKegiatanAction(
   }
 
   const supabase = await createClient();
-  const { judul, tanggal_kegiatan, lokasi, deskripsi } = parsed.data;
+  const { judul, kategori, tanggal_kegiatan, lokasi, deskripsi } = parsed.data;
 
   const { data: inserted, error } = await supabase
     .from('kegiatan')
     .insert({
       nama_kegiatan: judul,
+      kategori: kategori || 'Umum',
       tanggal: tanggal_kegiatan,
       lokasi,
       deskripsi: deskripsi || null,
@@ -55,6 +56,7 @@ export async function createKegiatanAction(
 
   revalidatePath('/admin');
   revalidatePath('/admin/kegiatan');
+  revalidatePath('/dashboard');
 
   return { success: true, id: inserted.id };
 }
@@ -73,12 +75,13 @@ export async function updateKegiatanAction(
   }
 
   const supabase = await createClient();
-  const { judul, tanggal_kegiatan, lokasi, deskripsi } = parsed.data;
+  const { judul, kategori, tanggal_kegiatan, lokasi, deskripsi } = parsed.data;
 
   const { error } = await supabase
     .from('kegiatan')
     .update({
       nama_kegiatan: judul,
+      kategori: kategori || 'Umum',
       tanggal: tanggal_kegiatan,
       lokasi,
       deskripsi: deskripsi || null,
@@ -99,6 +102,7 @@ export async function updateKegiatanAction(
   revalidatePath('/admin');
   revalidatePath('/admin/kegiatan');
   revalidatePath(`/admin/kegiatan/${id}`);
+  revalidatePath('/dashboard');
 
   return { success: true, id };
 }
@@ -144,6 +148,7 @@ export async function deleteKegiatanAction(
 
   revalidatePath('/admin');
   revalidatePath('/admin/kegiatan');
+  revalidatePath('/dashboard');
 
   return { success: true };
 }

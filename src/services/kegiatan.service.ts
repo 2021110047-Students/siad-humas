@@ -39,16 +39,27 @@ export async function getAllKegiatan(
   let query = supabase
     .from('kegiatan')
     .select(
-      'id, nama_kegiatan, deskripsi, lokasi, tanggal, created_by, created_at, dokumentasi(id, tipe_file)'
+      'id, nama_kegiatan, deskripsi, kategori, lokasi, tanggal, created_by, created_at, dokumentasi(id, tipe_file)'
     )
     .order('tanggal', { ascending: false })
     .order('created_at', { ascending: false });
 
   if (filters?.search && filters.search.trim() !== '') {
-    const keyword = filters.search.trim();
+    const keyword = filters.search
+      .trim()
+      .replace(/[,()]/g, ' ')
+      .replace(/[%_\\]/g, '\\$&');
     query = query.or(
       `nama_kegiatan.ilike.%${keyword}%,lokasi.ilike.%${keyword}%`
     );
+  }
+
+  if (filters?.kategori && filters.kategori !== 'semua') {
+    if (filters.kategori === 'Umum') {
+      query = query.or('kategori.eq.Umum,kategori.is.null');
+    } else {
+      query = query.eq('kategori', filters.kategori);
+    }
   }
 
   const { data, error } = await query;
@@ -83,7 +94,7 @@ export async function getAllKegiatan(
       id: item.id,
       judul: item.nama_kegiatan,
       deskripsi: item.deskripsi,
-      kategori: 'Umum',
+      kategori: item.kategori || 'Umum',
       lokasi: item.lokasi ?? '-',
       tanggal_kegiatan: item.tanggal,
       created_at: item.created_at,
@@ -102,7 +113,7 @@ export async function getKegiatanById(
   const { data, error } = await supabase
     .from('kegiatan')
     .select(
-      'id, nama_kegiatan, deskripsi, lokasi, tanggal, created_by, created_at, dokumentasi(id, nama_file, path_file, tipe_file, ukuran_file, created_at)'
+      'id, nama_kegiatan, deskripsi, kategori, lokasi, tanggal, created_by, created_at, dokumentasi(id, nama_file, path_file, tipe_file, ukuran_file, created_at)'
     )
     .eq('id', id)
     .maybeSingle();
@@ -138,7 +149,7 @@ export async function getKegiatanById(
     id: data.id,
     judul: data.nama_kegiatan,
     deskripsi: data.deskripsi,
-    kategori: 'Umum',
+    kategori: data.kategori || 'Umum',
     lokasi: data.lokasi ?? '-',
     tanggal_kegiatan: data.tanggal,
     created_at: data.created_at,
