@@ -186,7 +186,7 @@ export default async function DetailKegiatanPage({
             </p>
             <p className="mt-1 text-xs text-slate-500">
               Pengunggahan foto dan video untuk kegiatan ini akan tersedia pada
-              menu Arsip Dokumentasi (Fase 7).
+              menu Arsip Dokumentasi.
             </p>
           </div>
         ) : (
